@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111111">
+    <title>Admin | Barbearia Martin</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .indicadores {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .indicador {
+            background: #1C1C1C;
+            border: 1px solid #B08A43;
+            border-radius: 12px;
+            padding: 18px 10px;
+            text-align: center;
+        }
+
+        .indicador strong {
+            display: block;
+            font-size: 24px;
+            color: #D4B36C;
+        }
+
+        .indicador span {
+            font-size: 12px;
+            color: #AAAAAA;
+        }
+
+        .reserva {
+            background: #252525;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 3px solid #B08A43;
+        }
+
+        .reserva h3 {
+            color: #D4B36C;
+        }
+
+        .acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .acao {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .concluir {
+            background: #166534;
+            color: white;
+        }
+
+        .cancelar {
+            background: #991B1B;
+            color: white;
+        }
+
+        .whatsapp {
+            background: #25D366;
+            color: #111111;
+        }
+
+        .aviso {
+            color: #D4B36C;
+            font-size: 13px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .voltar {
+            color: #B08A43;
+            text-decoration: none;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <img src="logo.jpg" class="logo" alt="Barbearia Martin">
+        <h1>Barbearia Martin</h1>
+        <p>Painel administrativo</p>
+    </header>
+
+    <main>
+
+        <section id="login">
+            <h2>Acesso administrativo</h2>
+
+            <p class="aviso">
+                Ambiente demonstrativo. Autenticação online
+                será configurada antes da publicação.
+            </p>
+
+            <form id="form-login">
+
+                <label for="email">E-mail</label>
+                <input type="email" id="email"
+                    placeholder="Seu e-mail" required>
+
+                <label for="senha">Senha</label>
+                <input type="password" id="senha"
+                    placeholder="Sua senha" required>
+
+                <button class="btn" type="submit" disabled>
+                    Acessar painel
+                </button>
+
+            </form>
+
+            <button class="btn" id="abrir-demonstracao"
+                style="margin-top: 15px;">
+                Testar painel demonstrativo
+            </button>
+
+            <p id="mensagem-login" role="status"></p>
+        </section>
+
+        <div id="painel" hidden>
+
+            <p class="aviso">
+                Modo de teste: dados armazenados neste navegador.
+            </p>
+
+            <div class="indicadores">
+
+                <div class="indicador">
+                    <strong id="total-hoje">0</strong>
+                    <span>Agendamentos hoje</span>
+                </div>
+
+                <div class="indicador">
+                    <strong id="total-pendentes">0</strong>
+                    <span>Aguardando atendimento</span>
+                </div>
+
+                <div class="indicador">
+                    <strong id="faturamento-hoje">R$ 0,00</strong>
+                    <span>Faturamento hoje</span>
+                </div>
+
+                <div class="indicador">
+                    <strong id="faturamento-mes">R$ 0,00</strong>
+                    <span>Faturamento mensal</span>
+                </div>
+
+            </div>
+
+            <section>
+                <h2>Minha agenda</h2>
+
+                <label for="filtro-data">Selecionar data</label>
+                <input type="date" id="filtro-data">
+
+                <label for="filtro-status">Situação</label>
+
+                <select id="filtro-status">
+                    <option value="todos">Todos</option>
+                    <option value="confirmado">Confirmados</option>
+                    <option value="concluido">Concluídos</option>
+                    <option value="cancelado">Cancelados</option>
+                </select>
+
+                <div id="lista-agendamentos"
+                    style="margin-top: 20px;">
+                </div>
+            </section>
+
+            <section>
+                <h2>Gerenciamento</h2>
+
+                <button class="btn" id="gerenciar-servicos" disabled>
+                    Gerenciar serviços e preços
+                </button>
+
+                <button class="btn" id="gerenciar-horarios"
+                    style="margin-top: 12px;" disabled>
+                    Horários de funcionamento
+                </button>
+
+                <button class="btn" id="bloquear-horarios"
+                    style="margin-top: 12px;" disabled>
+                    Bloquear horários
+                </button>
+
+                <p class="aviso" style="margin-top: 15px;">
+                    Configurações disponíveis após integração
+                    com o banco de dados.
+                </p>
+            </section>
+
+            <button class="btn" id="sair">
+                Sair do painel
+            </button>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <a class="voltar" href="index.html">
+            Voltar para a página inicial
+        </a>
+        <p>Barbearia Martin V1.0</p>
+    </footer>
+
+    <script src="admin.js"></script>
+
+</body>
+</html>
