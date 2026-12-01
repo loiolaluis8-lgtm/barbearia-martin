@@ -6,7 +6,7 @@ import {
     verificarSessao,
     logoutAdmin,
     recuperarSenha
-} from './auth.js';
+} from './Auth.js';
 
 const $ = id => document.getElementById(id);
 
