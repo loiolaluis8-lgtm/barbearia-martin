@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -5,41 +6,149 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111111">
 
+    <meta name="apple-mobile-web-app-capable"
+          content="yes">
+
+    <meta name="apple-mobile-web-app-status-bar-style"
+          content="black">
+
+    <meta name="apple-mobile-web-app-title"
+          content="Martin">
+
     <title>Barbearia Martin</title>
 
     <link rel="stylesheet" href="style.css">
+
     <link rel="manifest" href="manifest.json">
+
+    <link rel="apple-touch-icon"
+          href="icon-192.png">
+
+    <link rel="icon"
+          type="image/png"
+          href="icon-192.png">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .instalacao-app {
+            background: #1C1C1C;
+            border: 1px solid #B08A43;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .instalacao-app h3 {
+            color: #D4B36C;
+            margin-bottom: 10px;
+        }
+
+        .instalacao-app p {
+            color: #AAAAAA;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        #btn-instalar {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        #instrucoes-ios {
+            color: #D4B36C;
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.6;
+        }
+
+    </style>
+
 </head>
 
 <body>
 
     <header>
+
         <img src="logo.jpg"
              alt="Barbearia Martin"
              class="logo">
 
         <h1>Barbearia Martin</h1>
+
         <p>Estilo, tradição e personalidade.</p>
+
     </header>
 
     <main>
 
         <section class="hero">
+
             <h2>Seu estilo começa aqui.</h2>
-            <p>Agende seu horário de forma rápida e prática.</p>
+
+            <p>
+                Agende seu horário de forma rápida e prática.
+            </p>
 
             <a href="#agendamento" class="btn">
+
                 Agendar meu horário
+
             </a>
+
         </section>
 
+        <!-- INSTALACAO DO APLICATIVO -->
+
+        <section id="instalacao-app"
+                 class="instalacao-app"
+                 hidden>
+
+            <h3>Tenha nosso aplicativo</h3>
+
+            <p>
+                Instale gratuitamente no seu celular
+                e agende seus horários com mais facilidade.
+            </p>
+
+            <button id="btn-instalar"
+                    class="btn"
+                    type="button">
+
+                Instalar aplicativo
+
+            </button>
+
+            <div id="instrucoes-ios" hidden>
+
+                Para instalar no iPhone, abra este
+                site no Safari, toque em Compartilhar
+                e depois em Adicionar à Tela de Início.
+
+            </div>
+
+        </section>
+
+        <!-- SERVICOS -->
+
         <section id="servicos">
+
             <h2>Nossos serviços</h2>
 
             <div id="lista-servicos">
+
                 <p>Carregando serviços...</p>
+
             </div>
+
         </section>
+
+        <!-- AGENDAMENTO -->
 
         <section id="agendamento">
 
@@ -47,7 +156,9 @@
 
             <form id="form-agendamento">
 
-                <label for="nome">Nome completo</label>
+                <label for="nome">
+                    Nome completo
+                </label>
 
                 <input
                     type="text"
@@ -58,7 +169,9 @@
                     maxlength="100"
                     required>
 
-                <label for="telefone">WhatsApp</label>
+                <label for="telefone">
+                    WhatsApp
+                </label>
 
                 <input
                     type="tel"
@@ -73,9 +186,11 @@
                 </label>
 
                 <select id="servico" required>
+
                     <option value="">
                         Carregando serviços...
                     </option>
+
                 </select>
 
                 <label for="data">
@@ -91,10 +206,14 @@
                     Escolha o horário
                 </label>
 
-                <select id="horario" required disabled>
+                <select id="horario"
+                        required
+                        disabled>
+
                     <option value="">
                         Selecione o serviço e a data
                     </option>
+
                 </select>
 
                 <div id="resumo-agendamento"
@@ -103,9 +222,13 @@
                     <h3>Resumo do agendamento</h3>
 
                     <p id="resumo-servico"></p>
+
                     <p id="resumo-data"></p>
+
                     <p id="resumo-horario"></p>
+
                     <p id="resumo-duracao"></p>
+
                     <p id="resumo-valor"></p>
 
                 </div>
@@ -128,15 +251,21 @@
 
         </section>
 
+        <!-- FUNCIONAMENTO -->
+
         <section id="funcionamento">
 
             <h2>Horários de funcionamento</h2>
 
             <div id="horarios-funcionamento">
+
                 <p>Carregando horários...</p>
+
             </div>
 
         </section>
+
+        <!-- CONTATO -->
 
         <section id="contato">
 
@@ -151,15 +280,204 @@
     <footer>
 
         <p>Barbearia Martin</p>
+
         <p>Todos os direitos reservados.</p>
 
         <a href="admin.html">
+
             Área administrativa
+
         </a>
 
     </footer>
 
-    <script type="module" src="app.js"></script>
+    <!-- APLICATIVO PRINCIPAL -->
+
+    <script type="module"
+            src="app.js?v=20261201v15">
+    </script>
+
+    <!-- SERVICE WORKER E INSTALACAO -->
+
+    <script>
+
+        let instalacaoPendente = null;
+
+        const areaInstalacao =
+            document.getElementById(
+                "instalacao-app"
+            );
+
+        const botaoInstalar =
+            document.getElementById(
+                "btn-instalar"
+            );
+
+        const instrucoesIOS =
+            document.getElementById(
+                "instrucoes-ios"
+            );
+
+        function aplicativoInstalado() {
+
+            return window.matchMedia(
+                "(display-mode: standalone)"
+            ).matches ||
+
+            window.navigator.standalone === true;
+
+        }
+
+        const dispositivoIOS =
+            /iphone|ipad|ipod/i.test(
+                navigator.userAgent
+            ) ||
+
+            (
+                navigator.platform === "MacIntel" &&
+                navigator.maxTouchPoints > 1
+            );
+
+        if (
+            dispositivoIOS &&
+            !aplicativoInstalado()
+        ) {
+
+            areaInstalacao.hidden = false;
+
+        }
+
+        window.addEventListener(
+            "beforeinstallprompt",
+            evento => {
+
+                evento.preventDefault();
+
+                instalacaoPendente = evento;
+
+                if (!aplicativoInstalado()) {
+
+                    areaInstalacao.hidden = false;
+
+                }
+
+            }
+        );
+
+        botaoInstalar.addEventListener(
+            "click",
+            async () => {
+
+                if (aplicativoInstalado()) {
+
+                    areaInstalacao.hidden = true;
+
+                    return;
+
+                }
+
+                if (instalacaoPendente) {
+
+                    try {
+
+                        const pedido =
+                            instalacaoPendente;
+
+                        instalacaoPendente = null;
+
+                        await pedido.prompt();
+
+                        const resultado =
+                            await pedido.userChoice;
+
+                        if (
+                            resultado.outcome ===
+                            "accepted"
+                        ) {
+
+                            areaInstalacao.hidden = true;
+
+                        }
+
+                    } catch (erro) {
+
+                        console.error(erro);
+
+                        alert(
+                            "Use o menu do navegador " +
+                            "para instalar o aplicativo."
+                        );
+
+                    }
+
+                    return;
+
+                }
+
+                if (dispositivoIOS) {
+
+                    instrucoesIOS.hidden = false;
+
+                    return;
+
+                }
+
+                alert(
+                    "Abra o menu do navegador e " +
+                    "selecione Instalar aplicativo " +
+                    "ou Adicionar à tela inicial."
+                );
+
+            }
+        );
+
+        window.addEventListener(
+            "appinstalled",
+            () => {
+
+                instalacaoPendente = null;
+
+                areaInstalacao.hidden = true;
+
+            }
+        );
+
+        if ("serviceWorker" in navigator) {
+
+            window.addEventListener(
+                "load",
+                async () => {
+
+                    try {
+
+                        const registro =
+                            await navigator.serviceWorker
+                                .register("./sw.js", {
+                                    updateViaCache: "none"
+                                });
+
+                        console.log(
+                            "Service Worker registrado:",
+                            registro.scope
+                        );
+
+                    } catch (erro) {
+
+                        console.error(
+                            "Erro no Service Worker:",
+                            erro
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+
+    </script>
 
 </body>
 </html>
+
+<!-- FIM INDEX.HTML V1.5 -->
