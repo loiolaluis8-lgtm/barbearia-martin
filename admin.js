@@ -187,3 +187,487 @@ if (document.readyState === 'loading') {
 }
 
 // FIM DA ATUALIZACAO V1.3
+
+// RELATORIOS FINANCEIROS V1.4
+
+import {
+    periodoFinanceiro,
+    gerarRelatorio,
+    exportarRelatorio
+} from './financeiro.js';
+
+let relatorioFinanceiro = null;
+let consultaFinanceira = 0;
+
+function avisoFinanceiro(texto, erro = false) {
+
+    const elemento = $('mensagem-financeiro');
+
+    elemento.textContent = texto;
+
+    elemento.className =
+        erro ? 'erro' : 'sucesso';
+
+}
+
+function limparFinanceiro() {
+
+    relatorioFinanceiro = null;
+
+    $('exportar-financeiro').disabled = true;
+
+    $('fin-faturamento').textContent = moeda(0);
+
+    $('fin-atendimentos').textContent = '0';
+
+    $('fin-clientes').textContent = '0';
+
+    $('fin-ticket').textContent = moeda(0);
+
+    $('fin-grafico').replaceChildren();
+
+    $('fin-servicos').replaceChildren();
+
+    $('fin-dias').replaceChildren();
+
+}
+
+function definirPeriodoFinanceiro() {
+
+    consultaFinanceira++;
+
+    limparFinanceiro();
+
+    const tipo = $('financeiro-periodo').value;
+
+    const personalizado = tipo === 'personalizado';
+
+    $('financeiro-inicio').disabled = !personalizado;
+
+    $('financeiro-fim').disabled = !personalizado;
+
+    if (!personalizado) {
+
+        const periodo = periodoFinanceiro(tipo);
+
+        $('financeiro-inicio').value =
+            periodo.inicio;
+
+        $('financeiro-fim').value =
+            periodo.fim;
+
+    }
+
+    avisoFinanceiro('Clique em Gerar relatório.');
+
+}
+
+function criarBarraFinanceira(
+    titulo,
+    valor,
+    percentual
+) {
+
+    const elemento = document.createElement('div');
+
+    elemento.style.marginBottom = '18px';
+
+    const linha = document.createElement('div');
+
+    linha.style.cssText = `
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        margin-bottom: 7px;
+    `;
+
+    const nome = document.createElement('span');
+
+    nome.textContent = titulo;
+
+    const total = document.createElement('strong');
+
+    total.textContent = valor;
+
+    total.style.color = '#D4B36C';
+
+    linha.append(nome, total);
+
+    const fundo = document.createElement('div');
+
+    fundo.style.cssText = `
+        height: 12px;
+        background: #333333;
+        border-radius: 6px;
+        overflow: hidden;
+    `;
+
+    const barra = document.createElement('div');
+
+    barra.style.cssText = `
+        height: 100%;
+        background: #B08A43;
+        border-radius: 6px;
+    `;
+
+    barra.style.width =
+        Math.max(
+            0,
+            Math.min(100, percentual)
+        ) + '%';
+
+    fundo.appendChild(barra);
+
+    elemento.append(linha, fundo);
+
+    return elemento;
+
+}
+
+function mostrarRelatorioFinanceiro(r) {
+
+    $('fin-faturamento').textContent =
+        moeda(r.faturamento);
+
+    $('fin-atendimentos').textContent =
+        r.quantidade;
+
+    $('fin-clientes').textContent =
+        r.clientes;
+
+    $('fin-ticket').textContent =
+        moeda(r.ticketMedio);
+
+    const grafico = $('fin-grafico');
+
+    const listaServicos = $('fin-servicos');
+
+    const listaDias = $('fin-dias');
+
+    grafico.replaceChildren();
+
+    listaServicos.replaceChildren();
+
+    listaDias.replaceChildren();
+
+    const maiorValor = r.dias.reduce(
+        (maior, dia) =>
+            Math.max(maior, dia.valor),
+        0
+    );
+
+    for (const dia of r.dias) {
+
+        grafico.appendChild(
+
+            criarBarraFinanceira(
+
+                dataBR(dia.data),
+
+                moeda(dia.valor),
+
+                maiorValor
+                    ? dia.valor / maiorValor * 100
+                    : 0
+
+            )
+
+        );
+
+        card(
+
+            listaDias,
+
+            `<h3>${esc(dataBR(dia.data))}</h3>
+             <p>Atendimentos: ${dia.quantidade}</p>
+             <p>Faturamento: ${moeda(dia.valor)}</p>`
+
+        );
+
+    }
+
+    for (const servico of r.servicos) {
+
+        const percentual = r.quantidade
+            ? servico.quantidade / r.quantidade * 100
+            : 0;
+
+        listaServicos.appendChild(
+
+            criarBarraFinanceira(
+
+                servico.nome,
+
+                servico.quantidade + ' vendas',
+
+                percentual
+
+            )
+
+        );
+
+        const detalhe = document.createElement('p');
+
+        detalhe.textContent =
+            moeda(servico.valor) +
+            ' — ' +
+            percentual.toFixed(1) +
+            '% dos atendimentos';
+
+        detalhe.style.cssText = `
+            color: #AAAAAA;
+            font-size: 12px;
+            margin-bottom: 20px;
+        `;
+
+        listaServicos.appendChild(detalhe);
+
+    }
+
+    if (!r.quantidade) {
+
+        grafico.textContent =
+            'Nenhum atendimento concluído neste período.';
+
+        listaServicos.textContent =
+            'Nenhum serviço registrado.';
+
+        listaDias.textContent =
+            'Nenhum movimento financeiro.';
+
+    }
+
+}
+
+async function atualizarFinanceiro() {
+
+    const consulta = ++consultaFinanceira;
+
+    const botao = $('gerar-financeiro');
+
+    limparFinanceiro();
+
+    botao.disabled = true;
+
+    botao.textContent = 'Gerando relatório...';
+
+    avisoFinanceiro('Consultando atendimentos...');
+
+    try {
+
+        const inicio = $('financeiro-inicio').value;
+
+        const fim = $('financeiro-fim').value;
+
+        const resultado = await gerarRelatorio(
+            inicio,
+            fim
+        );
+
+        if (consulta !== consultaFinanceira) return;
+
+        relatorioFinanceiro = resultado;
+
+        mostrarRelatorioFinanceiro(
+            relatorioFinanceiro
+        );
+
+        $('exportar-financeiro').disabled = false;
+
+        avisoFinanceiro(
+            'Relatório atualizado com sucesso!'
+        );
+
+    } catch (erro) {
+
+        if (consulta !== consultaFinanceira) return;
+
+        console.error(erro);
+
+        avisoFinanceiro(
+
+            erro.message ||
+            'Não foi possível gerar o relatório.',
+
+            true
+
+        );
+
+    } finally {
+
+        botao.disabled = false;
+
+        botao.textContent = 'Gerar relatório';
+
+    }
+
+}
+
+async function abrirFinanceiro() {
+
+    for (const nome of [
+
+        'servicos',
+        'horarios',
+        'bloqueios',
+        'clientes',
+        'configuracoes'
+
+    ]) {
+
+        const secao = $('secao-' + nome);
+
+        if (secao) secao.hidden = true;
+
+    }
+
+    $('secao-financeiro').hidden = false;
+
+    $('secao-financeiro').scrollIntoView({
+
+        behavior: 'smooth'
+
+    });
+
+    definirPeriodoFinanceiro();
+
+    await atualizarFinanceiro();
+
+}
+
+function iniciarFinanceiro() {
+
+    evento(
+
+        'gerenciar-financeiro',
+
+        'click',
+
+        abrirFinanceiro
+
+    );
+
+    evento(
+
+        'financeiro-periodo',
+
+        'change',
+
+        definirPeriodoFinanceiro
+
+    );
+
+    for (const id of [
+
+        'financeiro-inicio',
+        'financeiro-fim'
+
+    ]) {
+
+        evento(id, 'change', () => {
+
+            consultaFinanceira++;
+
+            limparFinanceiro();
+
+            avisoFinanceiro(
+                'Clique em Gerar relatório.'
+            );
+
+        });
+
+    }
+
+    evento(
+
+        'gerar-financeiro',
+
+        'click',
+
+        atualizarFinanceiro
+
+    );
+
+    evento(
+
+        'exportar-financeiro',
+
+        'click',
+
+        () => {
+
+            if (!relatorioFinanceiro) return;
+
+            try {
+
+                exportarRelatorio(
+                    relatorioFinanceiro
+                );
+
+                avisoFinanceiro(
+                    'Exportação iniciada!'
+                );
+
+            } catch (erro) {
+
+                avisoFinanceiro(
+                    erro.message,
+                    true
+                );
+
+            }
+
+        }
+
+    );
+
+    for (const id of [
+
+        'gerenciar-servicos',
+
+        'gerenciar-horarios',
+
+        'bloquear-horarios',
+
+        'gerenciar-clientes',
+
+        'gerenciar-configuracoes',
+
+        'sair'
+
+    ]) {
+
+        evento(id, 'click', () => {
+
+            consultaFinanceira++;
+
+            $('secao-financeiro').hidden = true;
+
+            limparFinanceiro();
+
+        });
+
+    }
+
+}
+
+if (document.readyState === 'loading') {
+
+    document.addEventListener(
+
+        'DOMContentLoaded',
+
+        iniciarFinanceiro,
+
+        { once: true }
+
+    );
+
+} else {
+
+    iniciarFinanceiro();
+
+}
+
+// FIM DA ATUALIZACAO V1.4
