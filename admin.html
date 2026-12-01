@@ -147,18 +147,54 @@
             opacity: 0.5;
             cursor: not-allowed;
         }
+
+        #mensagem-login {
+            color: #D4B36C;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        #mensagem-login.erro {
+            color: #FF7777;
+            background: #301818;
+            border: 1px solid #991B1B;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .sucesso {
+            color: #4ADE80;
+            text-align: center;
+        }
+
+        .erro {
+            color: #FF7777;
+            text-align: center;
+        }
+
+        .versao {
+            font-size: 11px;
+            color: #777777;
+            text-align: center;
+            margin-top: 15px;
+        }
     </style>
 </head>
 
 <body>
 
     <header>
+
         <img src="logo.jpg"
              class="logo"
              alt="Barbearia Martin">
 
         <h1>Barbearia Martin</h1>
+
         <p>Painel administrativo</p>
+
     </header>
 
     <main>
@@ -175,7 +211,9 @@
 
             <form id="form-login">
 
-                <label for="email">E-mail</label>
+                <label for="email">
+                    E-mail
+                </label>
 
                 <input type="email"
                        id="email"
@@ -183,7 +221,9 @@
                        placeholder="Seu e-mail"
                        required>
 
-                <label for="senha">Senha</label>
+                <label for="senha">
+                    Senha
+                </label>
 
                 <input type="password"
                        id="senha"
@@ -195,21 +235,33 @@
                         id="btn-login"
                         type="submit"
                         disabled>
+
                     Acessar painel
+
                 </button>
 
             </form>
 
             <button class="link-admin"
-                    id="recuperar-senha"
+                    id="esqueci-senha"
                     type="button"
                     disabled>
+
                 Esqueci minha senha
+
             </button>
 
             <p id="mensagem-login"
                role="status"
-               aria-live="polite"></p>
+               aria-live="polite">
+
+                Carregando sistema...
+
+            </p>
+
+            <p class="versao">
+                Painel administrativo V1.1
+            </p>
 
         </section>
 
@@ -229,27 +281,51 @@
             <div class="indicadores">
 
                 <div class="indicador">
-                    <strong id="total-hoje">0</strong>
-                    <span>Agendamentos hoje</span>
+
+                    <strong id="total-hoje">
+                        0
+                    </strong>
+
+                    <span>
+                        Agendamentos hoje
+                    </span>
+
                 </div>
 
                 <div class="indicador">
-                    <strong id="total-pendentes">0</strong>
-                    <span>Aguardando atendimento</span>
+
+                    <strong id="total-pendentes">
+                        0
+                    </strong>
+
+                    <span>
+                        Aguardando atendimento
+                    </span>
+
                 </div>
 
                 <div class="indicador">
+
                     <strong id="faturamento-hoje">
                         R$ 0,00
                     </strong>
-                    <span>Faturamento hoje</span>
+
+                    <span>
+                        Faturamento hoje
+                    </span>
+
                 </div>
 
                 <div class="indicador">
+
                     <strong id="faturamento-mes">
                         R$ 0,00
                     </strong>
-                    <span>Faturamento mensal</span>
+
+                    <span>
+                        Faturamento mensal
+                    </span>
+
                 </div>
 
             </div>
@@ -264,7 +340,8 @@
                     Selecionar data
                 </label>
 
-                <input type="date" id="filtro-data">
+                <input type="date"
+                       id="filtro-data">
 
                 <label for="filtro-status">
                     Situação
@@ -294,7 +371,9 @@
                         id="atualizar-agenda"
                         type="button"
                         style="margin-top: 12px;">
+
                     Atualizar agenda
+
                 </button>
 
                 <div id="lista-agendamentos"
@@ -303,7 +382,7 @@
 
             </section>
 
-            <!-- MENU -->
+            <!-- MENU ADMINISTRATIVO -->
 
             <section>
 
@@ -314,25 +393,33 @@
                     <button class="btn"
                             id="gerenciar-servicos"
                             type="button">
+
                         Gerenciar serviços e preços
+
                     </button>
 
                     <button class="btn"
                             id="gerenciar-horarios"
                             type="button">
+
                         Horários de funcionamento
+
                     </button>
 
                     <button class="btn"
                             id="bloquear-horarios"
                             type="button">
+
                         Bloquear horários
+
                     </button>
 
                     <button class="btn"
                             id="gerenciar-clientes"
                             type="button">
+
                         Clientes cadastrados
+
                     </button>
 
                 </div>
@@ -379,21 +466,28 @@
                            required>
 
                     <label>
+
                         <input type="checkbox"
                                id="servico-ativo"
                                checked>
+
                         Serviço disponível
+
                     </label>
 
                     <button class="btn"
                             type="submit">
+
                         Salvar serviço
+
                     </button>
 
                     <button class="link-admin"
                             id="novo-servico"
                             type="button">
+
                         Limpar formulário
+
                     </button>
 
                 </form>
@@ -402,25 +496,28 @@
 
             </section>
 
-            <!-- FUNCIONAMENTO -->
+            <!-- HORÁRIOS DE FUNCIONAMENTO -->
 
             <section id="secao-horarios" hidden>
 
                 <h2>Horários de funcionamento</h2>
 
                 <p class="aviso">
+
                     Configure os dias de atendimento,
                     abertura e fechamento.
+
                 </p>
 
                 <form id="form-horarios">
 
-                    <div id="lista-horarios-admin">
-                    </div>
+                    <div id="lista-horarios-admin"></div>
 
                     <button class="btn"
                             type="submit">
+
                         Salvar horários
+
                     </button>
 
                 </form>
@@ -444,9 +541,12 @@
                            required>
 
                     <label>
+
                         <input type="checkbox"
                                id="bloqueio-dia-inteiro">
+
                         Bloquear o dia inteiro
+
                     </label>
 
                     <div id="periodo-bloqueio">
@@ -477,7 +577,9 @@
 
                     <button class="btn"
                             type="submit">
+
                         Confirmar bloqueio
+
                     </button>
 
                 </form>
@@ -509,7 +611,9 @@
             <button class="btn"
                     id="sair"
                     type="button">
+
                 Sair do painel
+
             </button>
 
         </div>
@@ -518,15 +622,134 @@
 
     <footer>
 
-        <a class="voltar" href="index.html">
+        <a class="voltar"
+           href="index.html">
+
             Voltar para a página inicial
+
         </a>
 
-        <p>Barbearia Martin V1.0</p>
+        <p>Barbearia Martin V1.1</p>
 
     </footer>
 
-    <script type="module" src="admin.js"></script>
+    <!-- DIAGNÓSTICO DE CARREGAMENTO -->
+
+    <script>
+
+        const avisoLogin = document.getElementById(
+            "mensagem-login"
+        );
+
+        const botaoLogin = document.getElementById(
+            "btn-login"
+        );
+
+        const botaoRecuperar = document.getElementById(
+            "esqueci-senha"
+        );
+
+        function mostrarErroSistema(texto) {
+
+            avisoLogin.textContent = texto;
+
+            avisoLogin.className = "erro";
+
+        }
+
+        window.addEventListener("error", function(evento) {
+
+            mostrarErroSistema(
+                "Erro no sistema: " +
+                (evento.message || "Falha de carregamento.")
+            );
+
+        });
+
+        window.addEventListener(
+            "unhandledrejection",
+            function(evento) {
+
+                mostrarErroSistema(
+                    "Erro de conexão: " +
+                    (evento.reason?.message ||
+                     "Não foi possível concluir a operação.")
+                );
+
+            }
+        );
+
+        const verificarInicializacao = setInterval(() => {
+
+            if (!botaoLogin.disabled) {
+
+                clearInterval(verificarInicializacao);
+
+                botaoRecuperar.disabled = false;
+
+                if (
+                    avisoLogin.textContent.trim() ===
+                    "Carregando sistema..."
+                ) {
+
+                    avisoLogin.textContent = "";
+
+                }
+
+            }
+
+        }, 200);
+
+        setTimeout(() => {
+
+            clearInterval(verificarInicializacao);
+
+            if (
+                botaoLogin.disabled &&
+                avisoLogin.textContent.trim() ===
+                "Carregando sistema..."
+            ) {
+
+                mostrarErroSistema(
+                    "O sistema demorou para iniciar. " +
+                    "Verifique a conexão e os arquivos JavaScript."
+                );
+
+            }
+
+        }, 15000);
+
+    </script>
+
+    <!-- CARREGAMENTO DO ADMIN.JS -->
+
+    <script type="module">
+
+        try {
+
+            await import("./admin.js?v=4");
+
+        } catch (erro) {
+
+            document.getElementById(
+                "mensagem-login"
+            ).textContent =
+                "Erro ao carregar sistema: " +
+                erro.message;
+
+            document.getElementById(
+                "mensagem-login"
+            ).className = "erro";
+
+            console.error(
+                "Erro no carregamento do admin.js:",
+                erro
+            );
+
+        }
+
+    </script>
 
 </body>
-</html>
+                </html>
+                
