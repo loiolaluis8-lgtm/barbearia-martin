@@ -1,24 +1,31 @@
-const servicos = [
-    { id: 1, nome: "Corte masculino", preco: 35, duracao: 30 },
-    { id: 2, nome: "Barba", preco: 25, duracao: 20 },
-    { id: 3, nome: "Corte + barba", preco: 55, duracao: 50 },
-    { id: 4, nome: "Sobrancelha", preco: 15, duracao: 15 }
-];
 
-const funcionamento = {
-    0: null,
-    1: ["09:00", "19:00"],
-    2: ["09:00", "19:00"],
-    3: ["09:00", "19:00"],
-    4: ["09:00", "19:00"],
-    5: ["09:00", "19:00"],
-    6: ["08:00", "17:00"]
-};
+import { supabase } from './supabase.js';
+
+import {
+    carregarServicos as buscarServicos
+} from './servicos.js';
+
+import {
+    carregarHorarios as buscarHorarios
+} from './horarios.js';
+
+import {
+    criarAgendamento
+} from './agendamentos.js';
+
+let servicos = [];
+let enviando = false;
+let consultando = false;
+let consultaAtual = 0;
 
 const dias = [
-    "Domingo", "Segunda-feira", "Terça-feira",
-    "Quarta-feira", "Quinta-feira",
-    "Sexta-feira", "Sábado"
+    "Domingo",
+    "Segunda-feira",
+    "Terça-feira",
+    "Quarta-feira",
+    "Quinta-feira",
+    "Sexta-feira",
+    "Sábado"
 ];
 
 const lista = document.getElementById("lista-servicos");
@@ -27,212 +34,465 @@ const campoData = document.getElementById("data");
 const campoHorario = document.getElementById("horario");
 const formulario = document.getElementById("form-agendamento");
 const mensagem = document.getElementById("mensagem");
+const botao = document.getElementById("btn-confirmar");
+const resumo = document.getElementById("resumo-agendamento");
 
 function moeda(valor) {
-    return valor.toLocaleString("pt-BR", {
+    return Number(valor).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL"
     });
 }
 
 function dataLocal() {
-    const agora = new Date();
-    return agora.getFullYear() + "-" +
-        String(agora.getMonth() + 1).padStart(2, "0") + "-" +
-        String(agora.getDate()).padStart(2, "0");
+    return new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "America/Sao_Paulo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
 }
 
-function carregarServicos() {
-    lista.innerHTML = "";
-
-    servicos.forEach(s => {
-        lista.innerHTML += `
-            <div class="servico">
-                <div>
-                    <h3>${s.nome}</h3>
-                    <p>${s.duracao} minutos</p>
-                </div>
-                <span class="preco">${moeda(s.preco)}</span>
-            </div>
-        `;
-
-        const opcao = document.createElement("option");
-        opcao.value = s.id;
-        opcao.textContent = s.nome + " - " + moeda(s.preco);
-        campoServico.appendChild(opcao);
-    });
+function horaLocal() {
+    return new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23"
+    }).format(new Date());
 }
 
-function minutos(hora) {
-    const [h, m] = hora.split(":").map(Number);
-    return h * 60 + m;
+function formatarData(data) {
+    return data.split("-").reverse().join("/");
 }
 
-function formatarHora(valor) {
-    return String(Math.floor(valor / 60)).padStart(2, "0") +
-        ":" + String(valor % 60).padStart(2, "0");
+function duracao(servico) {
+    return servico.duracao_minutos ??
+           servico.duracao;
 }
 
-function reservas() {
-    return JSON.parse(
-        localStorage.getItem("martin_agendamentos") || "[]"
+function servicoSelecionado() {
+    return servicos.find(
+        s => String(s.id) === campoServico.value
     );
 }
 
-function carregarHorarios() {
-    campoHorario.innerHTML =
-        '<option value="">Selecione um horário</option>';
+function mostrarMensagem(texto, tipo) {
+    mensagem.textContent = texto;
+    mensagem.className = tipo;
+}
 
+function limparHorarios(texto) {
+    campoHorario.replaceChildren(
+        new Option(texto, "")
+    );
+
+    campoHorario.disabled = true;
+    botao.disabled = true;
+    resumo.hidden = true;
+}
+
+async function carregarServicos() {
+
+    try {
+
+        servicos = await buscarServicos();
+
+        lista.replaceChildren();
+
+        campoServico.replaceChildren(
+            new Option("Selecione um serviço", "")
+        );
+
+        servicos.forEach(s => {
+
+            const card = document.createElement("div");
+            card.className = "servico";
+
+            const detalhes = document.createElement("div");
+
+            const titulo = document.createElement("h3");
+            titulo.textContent = s.nome;
+
+            const tempo = document.createElement("p");
+            tempo.textContent =
+                duracao(s) + " minutos";
+
+            const preco = document.createElement("span");
+            preco.className = "preco";
+            preco.textContent = moeda(s.preco);
+
+            detalhes.append(titulo, tempo);
+            card.append(detalhes, preco);
+            lista.appendChild(card);
+
+            campoServico.add(
+                new Option(
+                    s.nome + " - " + moeda(s.preco),
+                    s.id
+                )
+            );
+
+        });
+
+        if (servicos.length === 0) {
+            lista.textContent =
+                "Nenhum serviço disponível.";
+        }
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        lista.textContent =
+            "Não foi possível carregar os serviços.";
+
+        mostrarMensagem(
+            "Erro de conexão. Atualize a página.",
+            "erro"
+        );
+    }
+}
+
+async function carregarHorarios() {
+
+    const numeroConsulta = ++consultaAtual;
+
+    limparHorarios("Carregando horários...");
+
+    const servico = servicoSelecionado();
     const data = campoData.value;
-    const servico = servicos.find(
-        s => s.id === Number(campoServico.value)
-    );
 
-    if (!data || !servico) return;
+    consultando = false;
 
-    const dia = new Date(data + "T12:00:00").getDay();
-    const expediente = funcionamento[dia];
+    if (!servico || !data) {
 
-    if (!expediente) {
-        campoHorario.innerHTML =
-            '<option value="">Barbearia fechada</option>';
+        limparHorarios(
+            "Selecione o serviço e a data"
+        );
+
         return;
     }
 
-    const inicio = minutos(expediente[0]);
-    const fim = minutos(expediente[1]);
-    const ocupados = reservas().filter(r => r.data === data);
-    const agora = new Date();
+    if (data < dataLocal()) {
 
-    let quantidade = 0;
-
-    for (let h = inicio; h + servico.duracao <= fim; h += 15) {
-        const horario = formatarHora(h);
-
-        const momento = new Date(data + "T" + horario + ":00");
-
-        if (momento <= agora) continue;
-
-        const conflito = ocupados.some(r => {
-            const a = minutos(r.horario);
-            const b = a + r.duracao;
-
-            return h < b && h + servico.duracao > a;
-        });
-
-        if (!conflito) {
-            const opcao = document.createElement("option");
-            opcao.value = horario;
-            opcao.textContent = horario;
-            campoHorario.appendChild(opcao);
-            quantidade++;
-        }
+        limparHorarios("Data inválida");
+        return;
     }
 
-    if (quantidade === 0) {
-        campoHorario.innerHTML =
-            '<option value="">Sem horários disponíveis</option>';
+    consultando = true;
+
+    try {
+
+        const horarios = await buscarHorarios(
+            data,
+            servico.id
+        );
+
+        if (numeroConsulta !== consultaAtual) {
+            return;
+        }
+
+        const disponiveis = horarios.filter(hora =>
+            data > dataLocal() ||
+            hora > horaLocal()
+        );
+
+        if (disponiveis.length === 0) {
+
+            limparHorarios(
+                "Sem horários disponíveis"
+            );
+
+            return;
+        }
+
+        campoHorario.replaceChildren(
+            new Option("Selecione um horário", "")
+        );
+
+        disponiveis.forEach(hora => {
+
+            campoHorario.add(
+                new Option(hora, hora)
+            );
+
+        });
+
+        campoHorario.disabled = false;
+
+    } catch (erro) {
+
+        if (numeroConsulta !== consultaAtual) {
+            return;
+        }
+
+        console.error(erro);
+
+        limparHorarios("Erro ao consultar horários");
+
+        mostrarMensagem(
+            "Não foi possível consultar os horários.",
+            "erro"
+        );
+
+    } finally {
+
+        if (numeroConsulta === consultaAtual) {
+            consultando = false;
+            atualizarResumo();
+        }
+
     }
 }
 
-function carregarFuncionamento() {
+function atualizarResumo() {
+
+    const servico = servicoSelecionado();
+    const data = campoData.value;
+    const horario = campoHorario.value;
+
+    if (!servico || !data || !horario ||
+        consultando || campoHorario.disabled) {
+
+        resumo.hidden = true;
+        botao.disabled = true;
+        return;
+    }
+
+    document.getElementById(
+        "resumo-servico"
+    ).textContent = "Serviço: " + servico.nome;
+
+    document.getElementById(
+        "resumo-data"
+    ).textContent = "Data: " + formatarData(data);
+
+    document.getElementById(
+        "resumo-horario"
+    ).textContent = "Horário: " + horario;
+
+    document.getElementById(
+        "resumo-duracao"
+    ).textContent =
+        "Duração: " + duracao(servico) + " minutos";
+
+    document.getElementById(
+        "resumo-valor"
+    ).textContent = "Valor: " + moeda(servico.preco);
+
+    resumo.hidden = false;
+    botao.disabled = enviando;
+}
+
+async function carregarFuncionamento() {
+
     const elemento = document.getElementById(
         "horarios-funcionamento"
     );
 
-    elemento.innerHTML = dias.map((dia, i) => {
-        const h = funcionamento[i];
+    try {
 
-        return `
-            <div class="servico">
-                <span>${dia}</span>
-                <span>${h ? h.join(" às ") : "Fechado"}</span>
-            </div>
-        `;
-    }).join("");
+        const { data, error } = await supabase
+            .from("horarios")
+            .select("*");
+
+        if (error) throw error;
+
+        elemento.replaceChildren();
+
+        const registros = data || [];
+
+        const normalizados = registros.map(h => ({
+            dia: Number(h.dia_semana),
+            inicio: h.hora_inicio ?? h.abertura,
+            fim: h.hora_fim ?? h.fechamento,
+            ativo: h.ativo ?? h.aberto
+        }));
+
+        const estruturaValida =
+            normalizados.length > 0 &&
+            normalizados.every(h =>
+                Number.isInteger(h.dia) &&
+                h.dia >= 0 &&
+                h.dia <= 6 &&
+                typeof h.ativo === "boolean" &&
+                (!h.ativo || (h.inicio && h.fim))
+            );
+
+        if (!estruturaValida) {
+            throw new Error(
+                "Verificar colunas da tabela horarios."
+            );
+        }
+
+        dias.forEach((dia, i) => {
+
+            const periodos = normalizados.filter(
+                h => h.dia === i && h.ativo
+            );
+
+            const card = document.createElement("div");
+            card.className = "servico";
+
+            const nomeDia = document.createElement("span");
+            nomeDia.textContent = dia;
+
+            const horarioDia = document.createElement("span");
+
+            horarioDia.textContent = periodos.length
+                ? periodos.map(h =>
+                    String(h.inicio).slice(0, 5) +
+                    " às " +
+                    String(h.fim).slice(0, 5)
+                ).join(" / ")
+                : "Fechado";
+
+            card.append(nomeDia, horarioDia);
+            elemento.appendChild(card);
+
+        });
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        elemento.textContent =
+            "Consulte a disponibilidade no agendamento.";
+
+    }
 }
 
-formulario.addEventListener("submit", e => {
+formulario.addEventListener("submit", async e => {
+
     e.preventDefault();
 
-    const nome = document.getElementById("nome").value.trim();
+    if (enviando || consultando) return;
+
+    const nome = document.getElementById("nome")
+        .value.trim();
+
     const telefone = document.getElementById("telefone")
         .value.replace(/\D/g, "");
 
-    const servico = servicos.find(
-        s => s.id === Number(campoServico.value)
-    );
-
+    const servico = servicoSelecionado();
     const data = campoData.value;
     const horario = campoHorario.value;
 
-    if (!nome || telefone.length < 10 ||
-        telefone.length > 11 || !servico || !data || !horario) {
-        mensagem.className = "erro";
-        mensagem.textContent = "Confira todos os dados.";
+    if (nome.length < 3 ||
+        ![10, 11].includes(telefone.length) ||
+        !servico || !data || !horario) {
+
+        mostrarMensagem(
+            "Confira todos os dados.",
+            "erro"
+        );
+
         return;
     }
 
-    const momento = new Date(data + "T" + horario + ":00");
-    const expediente = funcionamento[momento.getDay()];
-    const inicio = minutos(horario);
+    if (data < dataLocal() ||
+        (data === dataLocal() &&
+         horario <= horaLocal())) {
 
-    if (!expediente || momento <= new Date() ||
-        inicio < minutos(expediente[0]) ||
-        inicio + servico.duracao > minutos(expediente[1])) {
-        mensagem.className = "erro";
-        mensagem.textContent = "Horário inválido.";
-        carregarHorarios();
+        mostrarMensagem(
+            "Escolha um horário futuro.",
+            "erro"
+        );
+
+        await carregarHorarios();
         return;
     }
 
-    const agendamentos = reservas();
+    enviando = true;
+    botao.disabled = true;
+    botao.textContent = "Confirmando...";
 
-    const conflito = agendamentos.some(r =>
-        r.data === data &&
-        inicio < minutos(r.horario) + r.duracao &&
-        inicio + servico.duracao > minutos(r.horario)
+    Array.from(formulario.elements).forEach(
+        elemento => elemento.disabled = true
     );
 
-    if (conflito) {
-        mensagem.className = "erro";
-        mensagem.textContent = "Horário indisponível.";
-        carregarHorarios();
-        return;
+    try {
+
+        await criarAgendamento({
+            nome: nome,
+            telefone: telefone,
+            servicoId: servico.id,
+            data: data,
+            horario: horario
+        });
+
+        formulario.reset();
+
+        mostrarMensagem(
+            "Agendamento confirmado com sucesso!",
+            "sucesso"
+        );
+
+        resumo.hidden = true;
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        mostrarMensagem(
+            erro.message ||
+            "Não foi possível confirmar o agendamento.",
+            "erro"
+        );
+
+    } finally {
+
+        Array.from(formulario.elements).forEach(
+            elemento => elemento.disabled = false
+        );
+
+        enviando = false;
+
+        botao.textContent =
+            "Confirmar agendamento";
+
+        campoData.min = dataLocal();
+
+        await carregarHorarios();
+
     }
 
-    agendamentos.push({
-        id: Date.now(),
-        nome: nome,
-        telefone: telefone,
-        servico: servico.nome,
-        preco: servico.preco,
-        duracao: servico.duracao,
-        data: data,
-        horario: horario,
-        status: "confirmado"
-    });
-
-    localStorage.setItem(
-        "martin_agendamentos",
-        JSON.stringify(agendamentos)
-    );
-
-    mensagem.className = "sucesso";
-    mensagem.textContent =
-        "Agendamento de teste registrado com sucesso!";
-
-    formulario.reset();
-    carregarHorarios();
 });
 
 campoData.min = dataLocal();
 
-campoData.addEventListener("change", carregarHorarios);
-campoServico.addEventListener("change", carregarHorarios);
+campoData.addEventListener(
+    "change",
+    carregarHorarios
+);
 
-carregarServicos();
-carregarFuncionamento();
+campoServico.addEventListener(
+    "change",
+    carregarHorarios
+);
 
-document.getElementById("informacoes-contato").textContent =
+campoHorario.addEventListener(
+    "change",
+    atualizarResumo
+);
+
+document.getElementById(
+    "informacoes-contato"
+).textContent =
     "Em breve, nosso contato e endereço estarão disponíveis.";
+
+async function iniciarAplicativo() {
+
+    botao.disabled = true;
+
+    await Promise.all([
+        carregarServicos(),
+        carregarFuncionamento()
+    ]);
+
+    await carregarHorarios();
+}
+
+iniciarAplicativo();
+    
