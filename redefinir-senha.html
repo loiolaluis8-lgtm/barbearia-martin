@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#111111">
+
+    <title>Redefinir senha | Barbearia Martin</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <header>
+
+        <img src="logo.jpg"
+             alt="Barbearia Martin"
+             class="logo">
+
+        <h1>Barbearia Martin</h1>
+
+        <p>Recuperação de acesso</p>
+
+    </header>
+
+    <main>
+
+        <section>
+
+            <h2>Redefinir senha</h2>
+
+            <p>
+                Cadastre sua nova senha administrativa.
+            </p>
+
+            <form id="form-senha">
+
+                <label for="senha">
+                    Nova senha
+                </label>
+
+                <input
+                    type="password"
+                    id="senha"
+                    placeholder="Mínimo de 8 caracteres"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required>
+
+                <label for="confirmar">
+                    Confirmar nova senha
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmar"
+                    placeholder="Repita sua nova senha"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required>
+
+                <button
+                    type="submit"
+                    class="btn"
+                    id="btn-salvar"
+                    disabled>
+
+                    Salvar nova senha
+
+                </button>
+
+                <p id="mensagem"
+                   role="status"
+                   aria-live="polite">
+                    Validando link de recuperação...
+                </p>
+
+            </form>
+
+            <a href="admin.html">
+                Voltar para o login
+            </a>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <p>Barbearia Martin</p>
+
+        <p>Todos os direitos reservados.</p>
+
+    </footer>
+
+    <script type="module">
+
+        import { supabase } from './supabase.js';
+
+        import {
+            atualizarSenha
+        } from './Auth.js';
+
+        const formulario =
+            document.getElementById('form-senha');
+
+        const mensagem =
+            document.getElementById('mensagem');
+
+        const botao =
+            document.getElementById('btn-salvar');
+
+        let recuperacaoValida = false;
+
+        function informar(texto, erro = false) {
+
+            mensagem.textContent = texto;
+
+            mensagem.style.color =
+                erro ? '#ef4444' : '#4ade80';
+
+        }
+
+        const parametros =
+            new URLSearchParams(
+                window.location.hash.substring(1)
+            );
+
+        const consulta =
+            new URLSearchParams(
+                window.location.search
+            );
+
+        if (
+            parametros.has('error') ||
+            consulta.has('error')
+        ) {
+
+            informar(
+                'Link inválido ou expirado. Solicite uma nova recuperação.',
+                true
+            );
+
+        } else {
+
+            supabase.auth.onAuthStateChange(
+                (evento, sessao) => {
+
+                    if (
+                        evento === 'PASSWORD_RECOVERY' &&
+                        sessao
+                    ) {
+
+                        recuperacaoValida = true;
+
+                        botao.disabled = false;
+
+                        informar(
+                            'Link validado. Cadastre sua nova senha.'
+                        );
+
+                    }
+
+                }
+            );
+
+            setTimeout(() => {
+
+                if (!recuperacaoValida) {
+
+                    informar(
+                        'Link não validado. Solicite uma nova recuperação.',
+                        true
+                    );
+
+                }
+
+            }, 8000);
+
+        }
+
+        formulario.addEventListener(
+            'submit',
+            async (evento) => {
+
+                evento.preventDefault();
+
+                if (!recuperacaoValida) {
+
+                    informar(
+                        'Link de recuperação inválido.',
+                        true
+                    );
+
+                    return;
+
+                }
+
+                const senha =
+                    document.getElementById('senha').value;
+
+                const confirmar =
+                    document.getElementById('confirmar').value;
+
+                if (senha.length < 8) {
+
+                    informar(
+                        'A senha precisa ter pelo menos 8 caracteres.',
+                        true
+                    );
+
+                    return;
+
+                }
+
+                if (senha !== confirmar) {
+
+                    informar(
+                        'As senhas não coincidem.',
+                        true
+                    );
+
+                    return;
+
+                }
+
+                botao.disabled = true;
+
+                botao.textContent = 'Salvando...';
+
+                try {
+
+                    await atualizarSenha(senha);
+
+                    recuperacaoValida = false;
+
+                    formulario.reset();
+
+                    informar(
+                        'Senha alterada com sucesso!'
+                    );
+
+                    await supabase.auth.signOut();
+
+                    setTimeout(() => {
+
+                        window.location.replace(
+                            'admin.html'
+                        );
+
+                    }, 2000);
+
+                } catch (erro) {
+
+                    informar(
+                        erro.message,
+                        true
+                    );
+
+                    botao.disabled = !recuperacaoValida;
+
+                    botao.textContent =
+                        'Salvar nova senha';
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>
