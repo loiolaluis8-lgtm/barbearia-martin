@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111111">
+
     <title>Admin | Barbearia Martin</title>
+
     <link rel="stylesheet" href="style.css">
 
     <style>
@@ -27,6 +29,7 @@
             display: block;
             font-size: 24px;
             color: #D4B36C;
+            overflow-wrap: anywhere;
         }
 
         .indicador span {
@@ -91,8 +94,58 @@
             text-decoration: none;
         }
 
+        .menu-admin {
+            display: grid;
+            gap: 12px;
+        }
+
+        .item-admin {
+            background: #252525;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        .item-admin h3 {
+            color: #D4B36C;
+            margin-bottom: 12px;
+        }
+
+        .linha-horario {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: auto;
+            accent-color: #B08A43;
+        }
+
+        .status-admin {
+            color: #AAAAAA;
+            text-align: center;
+            margin-bottom: 15px;
+            overflow-wrap: anywhere;
+        }
+
+        .link-admin {
+            background: transparent;
+            color: #D4B36C;
+            border: none;
+            padding: 15px;
+            cursor: pointer;
+            width: 100%;
+        }
+
         [hidden] {
             display: none !important;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
     </style>
 </head>
@@ -100,50 +153,78 @@
 <body>
 
     <header>
-        <img src="logo.jpg" class="logo" alt="Barbearia Martin">
+        <img src="logo.jpg"
+             class="logo"
+             alt="Barbearia Martin">
+
         <h1>Barbearia Martin</h1>
         <p>Painel administrativo</p>
     </header>
 
     <main>
 
+        <!-- LOGIN -->
+
         <section id="login">
+
             <h2>Acesso administrativo</h2>
 
             <p class="aviso">
-                Ambiente demonstrativo. Autenticação online
-                será configurada antes da publicação.
+                Área exclusiva do proprietário.
             </p>
 
             <form id="form-login">
 
                 <label for="email">E-mail</label>
-                <input type="email" id="email"
-                    placeholder="Seu e-mail" required>
+
+                <input type="email"
+                       id="email"
+                       autocomplete="username"
+                       placeholder="Seu e-mail"
+                       required>
 
                 <label for="senha">Senha</label>
-                <input type="password" id="senha"
-                    placeholder="Sua senha" required>
 
-                <button class="btn" type="submit" disabled>
+                <input type="password"
+                       id="senha"
+                       autocomplete="current-password"
+                       placeholder="Sua senha"
+                       required>
+
+                <button class="btn"
+                        id="btn-login"
+                        type="submit"
+                        disabled>
                     Acessar painel
                 </button>
 
             </form>
 
-            <button class="btn" id="abrir-demonstracao"
-                style="margin-top: 15px;">
-                Testar painel demonstrativo
+            <button class="link-admin"
+                    id="recuperar-senha"
+                    type="button"
+                    disabled>
+                Esqueci minha senha
             </button>
 
-            <p id="mensagem-login" role="status"></p>
+            <p id="mensagem-login"
+               role="status"
+               aria-live="polite"></p>
+
         </section>
+
+        <!-- PAINEL ADMINISTRATIVO -->
 
         <div id="painel" hidden>
 
-            <p class="aviso">
-                Modo de teste: dados armazenados neste navegador.
-            </p>
+            <p id="usuario-admin"
+               class="status-admin"></p>
+
+            <p id="mensagem-admin"
+               role="status"
+               aria-live="polite"></p>
+
+            <!-- INDICADORES -->
 
             <div class="indicadores">
 
@@ -158,61 +239,276 @@
                 </div>
 
                 <div class="indicador">
-                    <strong id="faturamento-hoje">R$ 0,00</strong>
+                    <strong id="faturamento-hoje">
+                        R$ 0,00
+                    </strong>
                     <span>Faturamento hoje</span>
                 </div>
 
                 <div class="indicador">
-                    <strong id="faturamento-mes">R$ 0,00</strong>
+                    <strong id="faturamento-mes">
+                        R$ 0,00
+                    </strong>
                     <span>Faturamento mensal</span>
                 </div>
 
             </div>
 
-            <section>
+            <!-- AGENDAMENTOS -->
+
+            <section id="secao-agenda">
+
                 <h2>Minha agenda</h2>
 
-                <label for="filtro-data">Selecionar data</label>
+                <label for="filtro-data">
+                    Selecionar data
+                </label>
+
                 <input type="date" id="filtro-data">
 
-                <label for="filtro-status">Situação</label>
+                <label for="filtro-status">
+                    Situação
+                </label>
 
                 <select id="filtro-status">
-                    <option value="todos">Todos</option>
-                    <option value="confirmado">Confirmados</option>
-                    <option value="concluido">Concluídos</option>
-                    <option value="cancelado">Cancelados</option>
+
+                    <option value="todos">
+                        Todos
+                    </option>
+
+                    <option value="confirmado">
+                        Confirmados
+                    </option>
+
+                    <option value="concluido">
+                        Concluídos
+                    </option>
+
+                    <option value="cancelado">
+                        Cancelados
+                    </option>
+
                 </select>
 
+                <button class="btn"
+                        id="atualizar-agenda"
+                        type="button"
+                        style="margin-top: 12px;">
+                    Atualizar agenda
+                </button>
+
                 <div id="lista-agendamentos"
-                    style="margin-top: 20px;">
+                     style="margin-top: 20px;">
                 </div>
+
             </section>
+
+            <!-- MENU -->
 
             <section>
+
                 <h2>Gerenciamento</h2>
 
-                <button class="btn" id="gerenciar-servicos" disabled>
-                    Gerenciar serviços e preços
-                </button>
+                <div class="menu-admin">
 
-                <button class="btn" id="gerenciar-horarios"
-                    style="margin-top: 12px;" disabled>
-                    Horários de funcionamento
-                </button>
+                    <button class="btn"
+                            id="gerenciar-servicos"
+                            type="button">
+                        Gerenciar serviços e preços
+                    </button>
 
-                <button class="btn" id="bloquear-horarios"
-                    style="margin-top: 12px;" disabled>
-                    Bloquear horários
-                </button>
+                    <button class="btn"
+                            id="gerenciar-horarios"
+                            type="button">
+                        Horários de funcionamento
+                    </button>
 
-                <p class="aviso" style="margin-top: 15px;">
-                    Configurações disponíveis após integração
-                    com o banco de dados.
-                </p>
+                    <button class="btn"
+                            id="bloquear-horarios"
+                            type="button">
+                        Bloquear horários
+                    </button>
+
+                    <button class="btn"
+                            id="gerenciar-clientes"
+                            type="button">
+                        Clientes cadastrados
+                    </button>
+
+                </div>
+
             </section>
 
-            <button class="btn" id="sair">
+            <!-- SERVIÇOS -->
+
+            <section id="secao-servicos" hidden>
+
+                <h2>Serviços e preços</h2>
+
+                <form id="form-servico">
+
+                    <input type="hidden"
+                           id="servico-id">
+
+                    <label for="servico-nome">
+                        Nome do serviço
+                    </label>
+
+                    <input type="text"
+                           id="servico-nome"
+                           required>
+
+                    <label for="servico-preco">
+                        Preço (R$)
+                    </label>
+
+                    <input type="number"
+                           id="servico-preco"
+                           min="0"
+                           step="0.01"
+                           required>
+
+                    <label for="servico-duracao">
+                        Duração em minutos
+                    </label>
+
+                    <input type="number"
+                           id="servico-duracao"
+                           min="1"
+                           step="1"
+                           required>
+
+                    <label>
+                        <input type="checkbox"
+                               id="servico-ativo"
+                               checked>
+                        Serviço disponível
+                    </label>
+
+                    <button class="btn"
+                            type="submit">
+                        Salvar serviço
+                    </button>
+
+                    <button class="link-admin"
+                            id="novo-servico"
+                            type="button">
+                        Limpar formulário
+                    </button>
+
+                </form>
+
+                <div id="lista-servicos-admin"></div>
+
+            </section>
+
+            <!-- FUNCIONAMENTO -->
+
+            <section id="secao-horarios" hidden>
+
+                <h2>Horários de funcionamento</h2>
+
+                <p class="aviso">
+                    Configure os dias de atendimento,
+                    abertura e fechamento.
+                </p>
+
+                <form id="form-horarios">
+
+                    <div id="lista-horarios-admin">
+                    </div>
+
+                    <button class="btn"
+                            type="submit">
+                        Salvar horários
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- BLOQUEIOS -->
+
+            <section id="secao-bloqueios" hidden>
+
+                <h2>Bloquear horários</h2>
+
+                <form id="form-bloqueio">
+
+                    <label for="bloqueio-data">
+                        Data
+                    </label>
+
+                    <input type="date"
+                           id="bloqueio-data"
+                           required>
+
+                    <label>
+                        <input type="checkbox"
+                               id="bloqueio-dia-inteiro">
+                        Bloquear o dia inteiro
+                    </label>
+
+                    <div id="periodo-bloqueio">
+
+                        <label for="bloqueio-inicio">
+                            Horário inicial
+                        </label>
+
+                        <input type="time"
+                               id="bloqueio-inicio">
+
+                        <label for="bloqueio-fim">
+                            Horário final
+                        </label>
+
+                        <input type="time"
+                               id="bloqueio-fim">
+
+                    </div>
+
+                    <label for="bloqueio-motivo">
+                        Motivo
+                    </label>
+
+                    <input type="text"
+                           id="bloqueio-motivo"
+                           placeholder="Folga, feriado...">
+
+                    <button class="btn"
+                            type="submit">
+                        Confirmar bloqueio
+                    </button>
+
+                </form>
+
+                <div id="lista-bloqueios"></div>
+
+            </section>
+
+            <!-- CLIENTES -->
+
+            <section id="secao-clientes" hidden>
+
+                <h2>Clientes cadastrados</h2>
+
+                <label for="buscar-cliente">
+                    Buscar cliente
+                </label>
+
+                <input type="search"
+                       id="buscar-cliente"
+                       placeholder="Nome ou telefone">
+
+                <div id="lista-clientes"></div>
+
+            </section>
+
+            <!-- SAIR -->
+
+            <button class="btn"
+                    id="sair"
+                    type="button">
                 Sair do painel
             </button>
 
@@ -221,13 +517,16 @@
     </main>
 
     <footer>
+
         <a class="voltar" href="index.html">
             Voltar para a página inicial
         </a>
+
         <p>Barbearia Martin V1.0</p>
+
     </footer>
 
-    <script src="admin.js"></script>
+    <script type="module" src="admin.js"></script>
 
 </body>
 </html>
