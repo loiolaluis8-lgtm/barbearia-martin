@@ -1,18 +1,23 @@
- 
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#111111">
+
     <title>Barbearia Martin</title>
+
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
 </head>
+
 <body>
 
     <header>
-        <img src="logo.jpg" alt="Barbearia Martin" class="logo">
+        <img src="logo.jpg"
+             alt="Barbearia Martin"
+             class="logo">
+
         <h1>Barbearia Martin</h1>
         <p>Estilo, tradição e personalidade.</p>
     </header>
@@ -22,6 +27,7 @@
         <section class="hero">
             <h2>Seu estilo começa aqui.</h2>
             <p>Agende seu horário de forma rápida e prática.</p>
+
             <a href="#agendamento" class="btn">
                 Agendar meu horário
             </a>
@@ -29,69 +35,131 @@
 
         <section id="servicos">
             <h2>Nossos serviços</h2>
-            <div id="lista-servicos"></div>
+
+            <div id="lista-servicos">
+                <p>Carregando serviços...</p>
+            </div>
         </section>
 
         <section id="agendamento">
+
             <h2>Agendar horário</h2>
 
             <form id="form-agendamento">
 
                 <label for="nome">Nome completo</label>
-                <input type="text" id="nome"
+
+                <input
+                    type="text"
+                    id="nome"
                     placeholder="Digite seu nome"
+                    autocomplete="name"
+                    minlength="3"
+                    maxlength="100"
                     required>
 
                 <label for="telefone">WhatsApp</label>
-                <input type="tel" id="telefone"
+
+                <input
+                    type="tel"
+                    id="telefone"
                     placeholder="(18) 99999-9999"
+                    autocomplete="tel"
+                    maxlength="16"
                     required>
 
-                <label for="servico">Escolha o serviço</label>
+                <label for="servico">
+                    Escolha o serviço
+                </label>
+
                 <select id="servico" required>
                     <option value="">
-                        Selecione um serviço
+                        Carregando serviços...
                     </option>
                 </select>
 
-                <label for="data">Escolha a data</label>
-                <input type="date" id="data" required>
+                <label for="data">
+                    Escolha a data
+                </label>
 
-                <label for="horario">Escolha o horário</label>
-                <select id="horario" required>
+                <input
+                    type="date"
+                    id="data"
+                    required>
+
+                <label for="horario">
+                    Escolha o horário
+                </label>
+
+                <select id="horario" required disabled>
                     <option value="">
-                        Selecione um horário
+                        Selecione o serviço e a data
                     </option>
                 </select>
 
-                <button type="submit" class="btn">
+                <div id="resumo-agendamento"
+                     hidden>
+
+                    <h3>Resumo do agendamento</h3>
+
+                    <p id="resumo-servico"></p>
+                    <p id="resumo-data"></p>
+                    <p id="resumo-horario"></p>
+                    <p id="resumo-duracao"></p>
+                    <p id="resumo-valor"></p>
+
+                </div>
+
+                <button
+                    type="submit"
+                    id="btn-confirmar"
+                    class="btn"
+                    disabled>
+
                     Confirmar agendamento
+
                 </button>
 
-                <p id="mensagem" role="status"></p>
+                <p id="mensagem"
+                   role="status"
+                   aria-live="polite"></p>
 
             </form>
+
         </section>
 
         <section id="funcionamento">
+
             <h2>Horários de funcionamento</h2>
-            <div id="horarios-funcionamento"></div>
+
+            <div id="horarios-funcionamento">
+                <p>Carregando horários...</p>
+            </div>
+
         </section>
 
         <section id="contato">
+
             <h2>Fale conosco</h2>
+
             <div id="informacoes-contato"></div>
+
         </section>
 
     </main>
 
     <footer>
+
         <p>Barbearia Martin</p>
         <p>Todos os direitos reservados.</p>
-        <a href="admin.html">Área administrativa</a>
+
+        <a href="admin.html">
+            Área administrativa
+        </a>
+
     </footer>
 
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
 
 </body>
 </html>
