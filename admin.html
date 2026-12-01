@@ -419,6 +419,15 @@
                             type="button">
 
                         Clientes cadastrados
+                        
+      <button class="btn"
+        id="gerenciar-configuracoes"
+        type="button">
+
+    Configurações da barbearia
+
+</button>
+                        
 
                     </button>
 
@@ -586,7 +595,69 @@
 
                 <div id="lista-bloqueios"></div>
 
-            </section>
+            </section> 
+            
+<!-- CONFIGURACOES DA BARBEARIA -->
+
+<section id="secao-configuracoes" hidden>
+
+    <h2>Configurações da barbearia</h2>
+
+    <p class="aviso">
+        Personalize as informações comerciais
+        exibidas aos clientes.
+    </p>
+
+    <form id="form-configuracoes">
+
+        <label for="config-nome">
+            Nome da barbearia
+        </label>
+
+        <input type="text"
+               id="config-nome"
+               required>
+
+        <label for="config-whatsapp">
+            WhatsApp comercial
+        </label>
+
+        <input type="tel"
+               id="config-whatsapp"
+               placeholder="(18) 99999-9999"
+               required>
+
+        <label for="config-endereco">
+            Endereço
+        </label>
+
+        <input type="text"
+               id="config-endereco"
+               placeholder="Rua, número e bairro">
+
+        <label for="config-instagram">
+            Instagram
+        </label>
+
+        <input type="text"
+               id="config-instagram"
+               placeholder="@barbearia">
+
+        <button class="btn"
+                type="submit">
+
+            Salvar configurações
+
+        </button>
+
+    </form>
+
+    <p id="mensagem-configuracoes"
+       role="status"
+       aria-live="polite"></p>
+
+</section>
+            
 
             <!-- CLIENTES -->
 
@@ -727,7 +798,7 @@
 
         try {
 
-            await import("./admin.js?v=20261201");
+            await import("./admin.js?v=20261201v13");
 
         } catch (erro) {
 
