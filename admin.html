@@ -425,6 +425,15 @@
         type="button">
 
     Configurações da barbearia
+          
+<button class="btn"
+        id="gerenciar-financeiro"
+        type="button">
+
+    Relatórios financeiros
+
+</button>
+          
 
 </button>
                         
@@ -676,6 +685,176 @@
                 <div id="lista-clientes"></div>
 
             </section>
+            
+<!-- RELATORIOS FINANCEIROS V1.4 -->
+
+<section id="secao-financeiro" hidden>
+
+    <h2>Relatórios financeiros</h2>
+
+    <p class="aviso">
+        Acompanhe o faturamento e o desempenho
+        da sua barbearia.
+    </p>
+
+    <label for="financeiro-periodo">
+        Período do relatório
+    </label>
+
+    <select id="financeiro-periodo">
+
+        <option value="hoje">
+            Hoje
+        </option>
+
+        <option value="semana">
+            Esta semana
+        </option>
+
+        <option value="mes" selected>
+            Este mês
+        </option>
+
+        <option value="ano">
+            Este ano
+        </option>
+
+        <option value="personalizado">
+            Período personalizado
+        </option>
+
+    </select>
+
+    <div class="linha-horario">
+
+        <div>
+
+            <label for="financeiro-inicio">
+                Data inicial
+            </label>
+
+            <input type="date"
+                   id="financeiro-inicio">
+
+        </div>
+
+        <div>
+
+            <label for="financeiro-fim">
+                Data final
+            </label>
+
+            <input type="date"
+                   id="financeiro-fim">
+
+        </div>
+
+    </div>
+
+    <button class="btn"
+            id="gerar-financeiro"
+            type="button"
+            style="margin: 15px 0;">
+
+        Gerar relatório
+
+    </button>
+
+    <p id="mensagem-financeiro"
+       role="status"
+       aria-live="polite"></p>
+
+    <div class="indicadores">
+
+        <div class="indicador">
+
+            <strong id="fin-faturamento">
+                R$ 0,00
+            </strong>
+
+            <span>Faturamento</span>
+
+        </div>
+
+        <div class="indicador">
+
+            <strong id="fin-atendimentos">
+                0
+            </strong>
+
+            <span>Atendimentos concluídos</span>
+
+        </div>
+
+        <div class="indicador">
+
+            <strong id="fin-clientes">
+                0
+            </strong>
+
+            <span>Clientes atendidos</span>
+
+        </div>
+
+        <div class="indicador">
+
+            <strong id="fin-ticket">
+                R$ 0,00
+            </strong>
+
+            <span>Ticket médio por atendimento</span>
+
+        </div>
+
+    </div>
+
+    <div class="item-admin">
+
+        <h3>Faturamento por dia</h3>
+
+        <div id="fin-grafico"
+             style="max-height: 350px;
+                    overflow-y: auto;">
+        </div>
+
+    </div>
+
+    <div class="item-admin">
+
+        <h3>Serviços mais vendidos</h3>
+
+        <div id="fin-servicos"></div>
+
+    </div>
+
+    <div class="item-admin">
+
+        <h3>Resumo diário</h3>
+
+        <div id="fin-dias"
+             style="max-height: 350px;
+                    overflow-y: auto;">
+        </div>
+
+    </div>
+
+    <button class="btn"
+            id="exportar-financeiro"
+            type="button"
+            disabled>
+
+        Exportar relatório CSV
+
+    </button>
+
+    <p class="versao">
+        Gestão financeira V1.4
+    </p>
+
+</section>
+
+<!-- FIM RELATORIOS FINANCEIROS -->
+            
 
             <!-- SAIR -->
 
@@ -798,7 +977,7 @@
 
         try {
 
-            await import("./admin.js?v=20261201v13");
+            await import("./admin.js?v=20261201v14");
 
         } catch (erro) {
 
