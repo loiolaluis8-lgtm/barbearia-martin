@@ -26,6 +26,8 @@ const dias = [
     "Sábado"
 ];
 
+// FUNÇÕES AUXILIARES
+
 function moeda(valor) {
     return Number(valor || 0).toLocaleString(
         "pt-BR",
@@ -46,8 +48,8 @@ function hoje() {
 }
 
 function dataBR(data) {
-    return String(data).split("-")
-        .reverse().join("/");
+    return String(data || "")
+        .split("-").reverse().join("/");
 }
 
 function hora(valor) {
@@ -64,8 +66,32 @@ function escapar(valor) {
 }
 
 function mensagem(texto, tipo = "sucesso") {
-    $("mensagem-admin").textContent = texto;
-    $("mensagem-admin").className = tipo;
+    const elemento = $("mensagem-admin");
+
+    if (elemento) {
+        elemento.textContent = texto;
+        elemento.className = tipo;
+    }
+}
+
+function mensagemLogin(texto) {
+    const elemento = $("mensagem-login");
+
+    if (elemento) {
+        elemento.textContent = texto;
+    } else if (texto) {
+        alert(texto);
+    }
+}
+
+function evento(id, tipo, funcao) {
+    const elemento = $(id);
+
+    if (elemento) {
+        elemento.addEventListener(tipo, funcao);
+    } else {
+        console.warn("Elemento não encontrado:", id);
+    }
 }
 
 async function executar(consulta) {
@@ -81,6 +107,7 @@ async function consultarTodos(tabela, campos = "*") {
     const limite = 500;
 
     for (let inicio = 0; ; inicio += limite) {
+
         const pagina = await executar(
             supabase.from(tabela)
                 .select(campos)
@@ -88,9 +115,11 @@ async function consultarTodos(tabela, campos = "*") {
                 .range(inicio, inicio + limite - 1)
         );
 
-        registros.push(...pagina);
+        registros.push(...(pagina || []));
 
-        if (pagina.length < limite) break;
+        if (!pagina || pagina.length < limite) {
+            break;
+        }
     }
 
     return registros;
@@ -100,7 +129,7 @@ async function consultarTodos(tabela, campos = "*") {
 
 async function validarAdministrador(usuario) {
 
-    if (!usuario) return false;
+    if (!usuario?.id) return false;
 
     const { data, error } = await supabase
         .from("administradores")
@@ -117,68 +146,83 @@ async function abrirPainel(usuario) {
 
     if (!(await validarAdministrador(usuario))) {
         await logoutAdmin();
-        throw new Error("Acesso não autorizado.");
+        throw new Error(
+            "Acesso não autorizado. Verifique o cadastro do administrador."
+        );
     }
 
     administrador = usuario;
 
+    if (!$("login") || !$("painel")) {
+        throw new Error(
+            "Estrutura do painel não encontrada no admin.html."
+        );
+    }
+
     $("login").hidden = true;
     $("painel").hidden = false;
 
-    $("usuario-admin").textContent =
-        usuario.email;
+    if ($("usuario-admin")) {
+        $("usuario-admin").textContent = usuario.email;
+    }
 
-    $("filtro-data").value = hoje();
-    $("bloqueio-data").min = hoje();
+    if ($("filtro-data")) {
+        $("filtro-data").value = hoje();
+    }
+
+    if ($("bloqueio-data")) {
+        $("bloqueio-data").min = hoje();
+    }
 
     await carregarAgenda();
 }
 
-$("form-login").addEventListener(
-    "submit",
-    async e => {
+async function entrar(e) {
 
-        e.preventDefault();
+    e.preventDefault();
 
-        $("btn-login").disabled = true;
-        $("mensagem-login").textContent =
-            "Verificando acesso...";
+    const botao = $("btn-login");
+    const email = $("email")?.value.trim();
+    const senha = $("senha")?.value;
 
-        try {
-
-            const usuario = await loginAdmin(
-                $("email").value,
-                $("senha").value
-            );
-
-            await abrirPainel(usuario);
-
-            $("senha").value = "";
-            $("mensagem-login").textContent = "";
-
-        } catch (erro) {
-
-            $("mensagem-login").textContent =
-                erro.message;
-
-        } finally {
-
-            $("btn-login").disabled = false;
-
-        }
+    if (!email || !senha) {
+        mensagemLogin("Informe seu e-mail e sua senha.");
+        return;
     }
-);
 
-$("sair").addEventListener("click", async () => {
+    if (botao) botao.disabled = true;
+
+    mensagemLogin("Verificando acesso...");
 
     try {
-        await logoutAdmin();
-        location.reload();
-    } catch (erro) {
-        mensagem(erro.message, "erro");
-    }
 
-});
+        const resultado = await loginAdmin(email, senha);
+
+        const usuario =
+            resultado?.user ||
+            resultado?.data?.user ||
+            resultado;
+
+        await abrirPainel(usuario);
+
+        $("senha").value = "";
+
+        mensagemLogin("");
+
+    } catch (erro) {
+
+        console.error(erro);
+
+        mensagemLogin(
+            erro.message || "Não foi possível entrar."
+        );
+
+    } finally {
+
+        if (botao) botao.disabled = false;
+
+    }
+}
 
 // AGENDAMENTOS
 
@@ -220,50 +264,57 @@ function atualizarIndicadores() {
         a => a.data === dataHoje
     );
 
-    $("total-hoje").textContent =
-        reservasHoje.filter(
-            a => a.status !== "cancelado"
-        ).length;
+    if ($("total-hoje")) {
+        $("total-hoje").textContent =
+            reservasHoje.filter(
+                a => a.status !== "cancelado"
+            ).length;
+    }
 
-    $("total-pendentes").textContent =
-        reservasHoje.filter(
-            a => a.status === "confirmado"
-        ).length;
+    if ($("total-pendentes")) {
+        $("total-pendentes").textContent =
+            reservasHoje.filter(
+                a => a.status === "confirmado"
+            ).length;
+    }
 
     const faturamentoHoje = reservasHoje
         .filter(a => a.status === "concluido")
         .reduce(
-            (total, a) => total + Number(a.preco),
+            (total, a) => total + Number(a.preco || 0),
             0
         );
 
     const faturamentoMes = agendamentos
         .filter(a =>
-            a.data.startsWith(mes) &&
+            String(a.data || "").startsWith(mes) &&
             a.status === "concluido"
         )
         .reduce(
-            (total, a) => total + Number(a.preco),
+            (total, a) => total + Number(a.preco || 0),
             0
         );
 
-    $("faturamento-hoje").textContent =
-        moeda(faturamentoHoje);
+    if ($("faturamento-hoje")) {
+        $("faturamento-hoje").textContent =
+            moeda(faturamentoHoje);
+    }
 
-    $("faturamento-mes").textContent =
-        moeda(faturamentoMes);
+    if ($("faturamento-mes")) {
+        $("faturamento-mes").textContent =
+            moeda(faturamentoMes);
+    }
 }
 
 function mostrarAgenda() {
 
-    const data = $("filtro-data").value;
-    const status = $("filtro-status").value;
+    const data = $("filtro-data")?.value || "";
+    const status = $("filtro-status")?.value || "todos";
 
     const registros = agendamentos
         .filter(a =>
             (!data || a.data === data) &&
-            (status === "todos" ||
-             a.status === status)
+            (status === "todos" || a.status === status)
         )
         .sort((a, b) =>
             (a.data + a.horario).localeCompare(
@@ -273,13 +324,13 @@ function mostrarAgenda() {
 
     const lista = $("lista-agendamentos");
 
+    if (!lista) return;
+
     lista.innerHTML = "";
 
     if (!registros.length) {
-
         lista.textContent =
             "Nenhum agendamento encontrado.";
-
         return;
     }
 
@@ -308,21 +359,14 @@ function mostrarAgenda() {
 
         card.innerHTML = `
             <h3>${escapar(cliente.nome || "Cliente")}</h3>
-
             <p>Serviço: ${escapar(servico.nome || "Serviço")}</p>
-
-            <p>Data: ${dataBR(a.data)}</p>
-
-            <p>Horário: ${hora(a.horario)}</p>
-
+            <p>Data: ${escapar(dataBR(a.data))}</p>
+            <p>Horário: ${escapar(hora(a.horario))}</p>
             <p>Duração: ${escapar(a.duracao)} min</p>
-
             <p>Valor: ${moeda(a.preco)}</p>
-
             <p>Status: ${escapar(a.status)}</p>
 
             <div class="acoes">
-
                 ${telefone ? `
                     <a class="acao whatsapp"
                        target="_blank"
@@ -331,7 +375,6 @@ function mostrarAgenda() {
                         WhatsApp
                     </a>
                 ` : ""}
-
             </div>
         `;
 
@@ -391,10 +434,6 @@ async function alterarStatus(id, status) {
     }
 }
 
-$("filtro-data").onchange = mostrarAgenda;
-$("filtro-status").onchange = mostrarAgenda;
-$("atualizar-agenda").onclick = carregarAgenda;
-
 // MENU ADMINISTRATIVO
 
 function abrirSecao(id) {
@@ -406,11 +445,13 @@ function abrirSecao(id) {
         "secao-clientes"
     ].forEach(secao => {
 
-        $(secao).hidden = secao !== id;
+        if ($(secao)) {
+            $(secao).hidden = secao !== id;
+        }
 
     });
 
-    $(id).scrollIntoView({
+    $(id)?.scrollIntoView({
         behavior: "smooth"
     });
 }
@@ -428,6 +469,8 @@ async function carregarServicosAdmin() {
         );
 
         const lista = $("lista-servicos-admin");
+
+        if (!lista) return;
 
         lista.innerHTML = "";
 
@@ -474,24 +517,20 @@ async function carregarServicosAdmin() {
     }
 }
 
-$("gerenciar-servicos").onclick = async () => {
-
-    abrirSecao("secao-servicos");
-    await carregarServicosAdmin();
-
-};
-
 function limparServico() {
 
-    $("form-servico").reset();
-    $("servico-id").value = "";
-    $("servico-ativo").checked = true;
+    $("form-servico")?.reset();
 
+    if ($("servico-id")) {
+        $("servico-id").value = "";
+    }
+
+    if ($("servico-ativo")) {
+        $("servico-ativo").checked = true;
+    }
 }
 
-$("novo-servico").onclick = limparServico;
-
-$("form-servico").onsubmit = async e => {
+async function salvarServico(e) {
 
     e.preventDefault();
 
@@ -515,6 +554,7 @@ $("form-servico").onsubmit = async e => {
     }
 
     const botao = e.submitter;
+
     if (botao) botao.disabled = true;
 
     try {
@@ -555,7 +595,7 @@ $("form-servico").onsubmit = async e => {
         if (botao) botao.disabled = false;
 
     }
-};
+}
 
 // HORÁRIOS DE FUNCIONAMENTO
 
@@ -567,12 +607,14 @@ async function carregarHorariosAdmin() {
 
         const lista = $("lista-horarios-admin");
 
+        if (!lista) return;
+
         lista.innerHTML = "";
 
         dias.forEach((dia, i) => {
 
             const registros = horarios.filter(
-                h => h.dia_semana === i
+                h => Number(h.dia_semana) === i
             );
 
             if (registros.length > 1) {
@@ -588,7 +630,6 @@ async function carregarHorariosAdmin() {
             card.className = "item-admin";
 
             card.innerHTML = `
-
                 <h3>${dia}</h3>
 
                 <label>
@@ -599,29 +640,21 @@ async function carregarHorariosAdmin() {
                 </label>
 
                 <div class="linha-horario">
-
                     <div>
-
                         <label>Abertura</label>
-
                         <input type="time"
                                id="abertura-${i}"
-                               value="${hora(registro?.abertura) || "09:00"}"
+                               value="${escapar(hora(registro?.abertura) || "09:00")}"
                                required>
-
                     </div>
 
                     <div>
-
                         <label>Fechamento</label>
-
                         <input type="time"
                                id="fechamento-${i}"
-                               value="${hora(registro?.fechamento) || "19:00"}"
+                               value="${escapar(hora(registro?.fechamento) || "19:00")}"
                                required>
-
                     </div>
-
                 </div>
             `;
 
@@ -631,21 +664,14 @@ async function carregarHorariosAdmin() {
 
     } catch (erro) {
 
-        $("lista-horarios-admin").replaceChildren();
+        $("lista-horarios-admin")?.replaceChildren();
+
         mensagem(erro.message, "erro");
 
     }
 }
 
-$("gerenciar-horarios").onclick = async () => {
-
-    abrirSecao("secao-horarios");
-
-    await carregarHorariosAdmin();
-
-};
-
-$("form-horarios").onsubmit = async e => {
+async function salvarHorarios(e) {
 
     e.preventDefault();
 
@@ -680,6 +706,7 @@ $("form-horarios").onsubmit = async e => {
     }
 
     const botao = e.submitter;
+
     if (botao) botao.disabled = true;
 
     try {
@@ -687,7 +714,7 @@ $("form-horarios").onsubmit = async e => {
         for (const item of dados) {
 
             const existente = horarios.find(
-                h => h.dia_semana === item.dia_semana
+                h => Number(h.dia_semana) === item.dia_semana
             );
 
             if (existente) {
@@ -729,7 +756,7 @@ $("form-horarios").onsubmit = async e => {
         if (botao) botao.disabled = false;
 
     }
-};
+}
 
 // BLOQUEIOS DE HORÁRIOS
 
@@ -753,6 +780,8 @@ async function carregarBloqueios() {
 
         const lista = $("lista-bloqueios");
 
+        if (!lista) return;
+
         lista.innerHTML = "";
 
         bloqueios.sort(
@@ -767,9 +796,7 @@ async function carregarBloqueios() {
 
             card.innerHTML = `
                 <h3>${escapar(b.motivo || "Bloqueio")}</h3>
-
                 <p>Início: ${dataHoraLocal(b.inicio)}</p>
-
                 <p>Fim: ${dataHoraLocal(b.fim)}</p>
             `;
 
@@ -821,22 +848,7 @@ async function carregarBloqueios() {
     }
 }
 
-$("bloquear-horarios").onclick = async () => {
-
-    abrirSecao("secao-bloqueios");
-
-    await carregarBloqueios();
-
-};
-
-$("bloqueio-dia-inteiro").onchange = () => {
-
-    $("periodo-bloqueio").hidden =
-        $("bloqueio-dia-inteiro").checked;
-
-};
-
-$("form-bloqueio").onsubmit = async e => {
+async function salvarBloqueio(e) {
 
     e.preventDefault();
 
@@ -888,6 +900,7 @@ $("form-bloqueio").onsubmit = async e => {
     }
 
     const botao = e.submitter;
+
     if (botao) botao.disabled = true;
 
     try {
@@ -913,35 +926,4 @@ $("form-bloqueio").onsubmit = async e => {
             supabase.from("bloqueios")
                 .insert({
                     inicio: inicio.toISOString(),
-                    fim: fim.toISOString(),
-                    motivo: $("bloqueio-motivo").value.trim()
-                        || "Bloqueio administrativo"
-                })
-                .select("id")
-                .single()
-        );
-
-        mensagem("Horário bloqueado com sucesso!");
-
-        $("form-bloqueio").reset();
-        $("periodo-bloqueio").hidden = false;
-
-        await carregarBloqueios();
-
-    } catch (erro) {
-
-        mensagem(erro.message, "erro");
-
-    } finally {
-
-        if (botao) botao.disabled = false;
-
-    }
-};
-
-// CLIENTES
-
-function mostrarClientes() {
-
-    const busca = $("buscar-cliente")
-        .value.toLowerCase().trim()
+                    fim: fim.toISOString
