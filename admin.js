@@ -32,3 +32,158 @@ function mostrarClientes(){const q=$('buscar-cliente').value.toLowerCase().trim(
 function acao(id,t,f){evento(id,t,async e=>{if(t==='submit')e.preventDefault();const b=e.submitter;if(b)b.disabled=true;try{await f();}catch(e){msg(e.message,true);}finally{if(b)b.disabled=false;}});}
 async function iniciar(){evento('form-login','submit',async e=>{e.preventDefault();$('btn-login').disabled=true;loginMsg('Verificando acesso...');try{await abrirPainel(await loginAdmin($('email').value,$('senha').value));$('senha').value='';loginMsg('');}catch(e){loginMsg(e.message);}finally{$('btn-login').disabled=false;}});for(const id of ['esqueci-senha','recuperar-senha'])evento(id,'click',async()=>{const email=$('email').value.trim();if(!email)return loginMsg('Informe seu e-mail.');try{await recuperarSenha(email);loginMsg('Confira sua caixa de e-mail.');}catch(e){loginMsg(e.message);}});acao('sair','click',async()=>{await logoutAdmin();location.reload();});evento('filtro-data','change',mostrarAgenda);evento('filtro-status','change',mostrarAgenda);acao('atualizar-agenda','click',carregarAgenda);acao('gerenciar-servicos','click',async()=>{secao('servicos');await carregarServicos();});evento('novo-servico','click',limparServico);acao('form-servico','submit',salvarServico);acao('gerenciar-horarios','click',async()=>{secao('horarios');await carregarHorarios();});acao('form-horarios','submit',salvarHorarios);acao('bloquear-horarios','click',async()=>{secao('bloqueios');await carregarBloqueios();});evento('bloqueio-dia-inteiro','change',()=>{$('periodo-bloqueio').hidden=$('bloqueio-dia-inteiro').checked;});acao('form-bloqueio','submit',salvarBloqueio);evento('buscar-cliente','input',mostrarClientes);acao('gerenciar-clientes','click',async()=>{secao('clientes');clientes=await todos('clientes');mostrarClientes();});try{const u=await verificarSessao();if(u)await abrirPainel(u);loginMsg('');}catch(e){loginMsg(e.message);}finally{$('btn-login').disabled=false;for(const id of ['esqueci-senha','recuperar-senha'])if($(id))$(id).disabled=false;}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',iniciar,{once:true});else iniciar();
+
+ // CONFIGURACOES ADMINISTRATIVAS V1.3
+
+import {
+    carregarConfiguracoes,
+    salvarConfiguracoes
+} from './configuracoes.js';
+
+async function abrirConfiguracoes() {
+
+    for (const nome of [
+        'servicos',
+        'horarios',
+        'bloqueios',
+        'clientes'
+    ]) {
+
+        $('secao-' + nome).hidden = true;
+
+    }
+
+    $('secao-configuracoes').hidden = false;
+
+    $('mensagem-configuracoes').textContent =
+        'Carregando configurações...';
+
+    try {
+
+        const dados = await carregarConfiguracoes();
+
+        $('config-nome').value =
+            dados.nome || '';
+
+        $('config-whatsapp').value =
+            dados.whatsapp || '';
+
+        $('config-endereco').value =
+            dados.endereco || '';
+
+        $('config-instagram').value =
+            dados.instagram || '';
+
+        $('mensagem-configuracoes').textContent = '';
+
+    } catch (erro) {
+
+        $('mensagem-configuracoes').textContent =
+            erro.message;
+
+        $('mensagem-configuracoes').className =
+            'erro';
+
+    }
+
+    $('secao-configuracoes').scrollIntoView({
+        behavior: 'smooth'
+    });
+
+}
+
+function iniciarConfiguracoes() {
+
+    evento(
+        'gerenciar-configuracoes',
+        'click',
+        abrirConfiguracoes
+    );
+
+    for (const id of [
+        'gerenciar-servicos',
+        'gerenciar-horarios',
+        'bloquear-horarios',
+        'gerenciar-clientes'
+    ]) {
+
+        evento(id, 'click', () => {
+
+            $('secao-configuracoes').hidden = true;
+
+        });
+
+    }
+
+    evento(
+        'form-configuracoes',
+        'submit',
+        async e => {
+
+            e.preventDefault();
+
+            const botao = e.submitter;
+            const aviso = $('mensagem-configuracoes');
+
+            if (botao) botao.disabled = true;
+
+            aviso.textContent = 'Salvando...';
+            aviso.className = '';
+
+            try {
+
+                const dados = await salvarConfiguracoes({
+
+                    nome: $('config-nome').value,
+
+                    whatsapp: $('config-whatsapp').value,
+
+                    endereco: $('config-endereco').value,
+
+                    instagram: $('config-instagram').value
+
+                });
+
+                $('config-nome').value = dados.nome;
+
+                $('config-whatsapp').value = dados.whatsapp;
+
+                aviso.textContent =
+                    'Configurações salvas com sucesso!';
+
+                aviso.className = 'sucesso';
+
+            } catch (erro) {
+
+                aviso.textContent =
+                    erro.message ||
+                    'Erro ao salvar configurações.';
+
+                aviso.className = 'erro';
+
+            } finally {
+
+                if (botao) botao.disabled = false;
+
+            }
+
+        }
+    );
+
+}
+
+if (document.readyState === 'loading') {
+
+    document.addEventListener(
+        'DOMContentLoaded',
+        iniciarConfiguracoes,
+        { once: true }
+    );
+
+} else {
+
+    iniciarConfiguracoes();
+
+}
+
+// FIM DA ATUALIZACAO V1.3
