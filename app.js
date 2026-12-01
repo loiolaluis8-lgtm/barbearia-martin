@@ -12,7 +12,12 @@ import {
     criarAgendamento
 } from './agendamentos.js';
 
-const WHATSAPP_BARBEARIA = "5518998033623";
+import {
+    carregarConfiguracoes
+} from './configuracoes.js';
+
+let WHATSAPP_BARBEARIA = "5518998033623";
+let NOME_BARBEARIA = "Barbearia Martin";
 
 let servicos = [];
 let enviando = false;
@@ -105,7 +110,7 @@ function criarLinkWhatsApp(
 
     const texto = [
         "*NOVO AGENDAMENTO*",
-        "*Barbearia Martin*",
+        "*" + NOME_BARBEARIA + "*",
         "",
         "Olá! Acabei de realizar meu agendamento.",
         "",
@@ -627,4 +632,111 @@ async function iniciarAplicativo() {
 iniciarAplicativo();
 
 // FIM DO ARQUIVO APP.JS V1.2
-    
+
+
+// CONFIGURACOES DINAMICAS V1.3
+
+async function aplicarConfiguracoes() {
+
+    try {
+
+        const dados = await carregarConfiguracoes();
+
+        NOME_BARBEARIA =
+            dados.nome || "Barbearia Martin";
+
+        WHATSAPP_BARBEARIA =
+            dados.whatsapp || "5518998033623";
+
+        document.title = NOME_BARBEARIA;
+
+        const titulo = document.querySelector(
+            "header h1"
+        );
+
+        if (titulo) {
+
+            titulo.textContent = NOME_BARBEARIA;
+
+        }
+
+        const contato = document.getElementById(
+            "informacoes-contato"
+        );
+
+        if (!contato) return;
+
+        contato.replaceChildren();
+
+        const whatsapp = document.createElement("a");
+
+        whatsapp.href =
+            "https://wa.me/" + WHATSAPP_BARBEARIA;
+
+        whatsapp.textContent =
+            "WhatsApp: +" + WHATSAPP_BARBEARIA;
+
+        whatsapp.target = "_blank";
+        whatsapp.rel = "noopener noreferrer";
+        whatsapp.style.color = "#D4B36C";
+
+        contato.appendChild(whatsapp);
+
+        if (dados.endereco) {
+
+            const endereco = document.createElement("p");
+
+            endereco.textContent =
+                "📍 " + dados.endereco;
+
+            endereco.style.marginTop = "12px";
+
+            contato.appendChild(endereco);
+
+        }
+
+        if (dados.instagram) {
+
+            const usuario = dados.instagram
+                .trim()
+                .replace(/^@/, "");
+
+            if (/^[a-zA-Z0-9._]{1,30}$/.test(usuario)) {
+
+                const instagram =
+                    document.createElement("a");
+
+                instagram.href =
+                    "https://www.instagram.com/" +
+                    usuario + "/";
+
+                instagram.textContent =
+                    "Instagram: @" + usuario;
+
+                instagram.target = "_blank";
+                instagram.rel = "noopener noreferrer";
+                instagram.style.color = "#D4B36C";
+                instagram.style.display = "block";
+                instagram.style.marginTop = "12px";
+
+                contato.appendChild(instagram);
+
+            }
+
+        }
+
+    } catch (erro) {
+
+        console.error(
+            "Erro ao carregar configurações:",
+            erro
+        );
+
+    }
+
+}
+
+aplicarConfiguracoes();
+
+// FIM DA ATUALIZACAO V1.3
+            
