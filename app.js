@@ -1,4 +1,3 @@
-
 import { supabase } from './supabase.js';
 
 import {
@@ -12,6 +11,8 @@ import {
 import {
     criarAgendamento
 } from './agendamentos.js';
+
+const WHATSAPP_BARBEARIA = "5518998033623";
 
 let servicos = [];
 let enviando = false;
@@ -92,6 +93,72 @@ function limparHorarios(texto) {
     resumo.hidden = true;
 }
 
+// INTEGRACAO COM WHATSAPP
+
+function criarLinkWhatsApp(
+    nome,
+    telefone,
+    servico,
+    data,
+    horario
+) {
+
+    const texto = [
+        "*NOVO AGENDAMENTO*",
+        "*Barbearia Martin*",
+        "",
+        "Olá! Acabei de realizar meu agendamento.",
+        "",
+        "Cliente: " + nome,
+        "WhatsApp: " + telefone,
+        "Serviço: " + servico.nome,
+        "Data: " + formatarData(data),
+        "Horário: " + horario,
+        "Duração: " + duracao(servico) + " minutos",
+        "Valor: " + moeda(servico.preco),
+        "",
+        "Agendamento registrado pelo site.",
+        "",
+        "Obrigado!"
+    ].join("\n");
+
+    return "https://wa.me/" +
+        WHATSAPP_BARBEARIA +
+        "?text=" +
+        encodeURIComponent(texto);
+}
+
+function mostrarConfirmacaoWhatsApp(link) {
+
+    mostrarMensagem(
+        "Agendamento confirmado com sucesso! Envie a mensagem pelo WhatsApp.",
+        "sucesso"
+    );
+
+    const abrir = document.createElement("a");
+
+    abrir.href = link;
+    abrir.textContent = "Enviar confirmação pelo WhatsApp";
+    abrir.target = "_blank";
+    abrir.rel = "noopener noreferrer";
+
+    abrir.style.cssText = `
+        display: block;
+        background: #25D366;
+        color: #111111;
+        padding: 15px;
+        margin-top: 15px;
+        border-radius: 8px;
+        font-weight: bold;
+        text-align: center;
+        text-decoration: none;
+    `;
+
+    mensagem.appendChild(abrir);
+}
+
+// CARREGAR SERVICOS
+
 async function carregarServicos() {
 
     try {
@@ -153,6 +220,8 @@ async function carregarServicos() {
         );
     }
 }
+
+// CARREGAR HORARIOS
 
 async function carregarHorarios() {
 
@@ -246,6 +315,8 @@ async function carregarHorarios() {
     }
 }
 
+// RESUMO DO AGENDAMENTO
+
 function atualizarResumo() {
 
     const servico = servicoSelecionado();
@@ -284,6 +355,8 @@ function atualizarResumo() {
     resumo.hidden = false;
     botao.disabled = enviando;
 }
+
+// HORARIOS DE FUNCIONAMENTO
 
 async function carregarFuncionamento() {
 
@@ -363,6 +436,8 @@ async function carregarFuncionamento() {
     }
 }
 
+// CONFIRMAR AGENDAMENTO
+
 formulario.addEventListener("submit", async e => {
 
     e.preventDefault();
@@ -404,6 +479,14 @@ formulario.addEventListener("submit", async e => {
         return;
     }
 
+    const linkWhatsApp = criarLinkWhatsApp(
+        nome,
+        telefone,
+        servico,
+        data,
+        horario
+    );
+
     enviando = true;
     botao.disabled = true;
     botao.textContent = "Confirmando...";
@@ -411,6 +494,8 @@ formulario.addEventListener("submit", async e => {
     Array.from(formulario.elements).forEach(
         elemento => elemento.disabled = true
     );
+
+    let confirmado = false;
 
     try {
 
@@ -422,24 +507,34 @@ formulario.addEventListener("submit", async e => {
             horario: horario
         });
 
+        confirmado = true;
+
         formulario.reset();
 
-        mostrarMensagem(
-            "Agendamento confirmado com sucesso!",
-            "sucesso"
-        );
-
         resumo.hidden = true;
+
+        mostrarConfirmacaoWhatsApp(linkWhatsApp);
 
     } catch (erro) {
 
         console.error(erro);
 
-        mostrarMensagem(
-            erro.message ||
-            "Não foi possível confirmar o agendamento.",
-            "erro"
-        );
+        if (confirmado) {
+
+            mostrarMensagem(
+                "Agendamento salvo com sucesso.",
+                "sucesso"
+            );
+
+        } else {
+
+            mostrarMensagem(
+                erro.message ||
+                "Não foi possível confirmar o agendamento.",
+                "erro"
+            );
+
+        }
 
     } finally {
 
@@ -458,7 +553,17 @@ formulario.addEventListener("submit", async e => {
 
     }
 
+    if (confirmado) {
+
+        mostrarConfirmacaoWhatsApp(linkWhatsApp);
+
+        window.location.assign(linkWhatsApp);
+
+    }
+
 });
+
+// EVENTOS DO FORMULARIO
 
 campoData.min = dataLocal();
 
@@ -477,10 +582,35 @@ campoHorario.addEventListener(
     atualizarResumo
 );
 
-document.getElementById(
+// CONTATO DA BARBEARIA
+
+const contato = document.getElementById(
     "informacoes-contato"
-).textContent =
-    "Em breve, nosso contato e endereço estarão disponíveis.";
+);
+
+if (contato) {
+
+    contato.replaceChildren();
+
+    const linkContato = document.createElement("a");
+
+    linkContato.href =
+        "https://wa.me/" + WHATSAPP_BARBEARIA;
+
+    linkContato.textContent =
+        "WhatsApp: (18) 99803-3623";
+
+    linkContato.target = "_blank";
+    linkContato.rel = "noopener noreferrer";
+
+    linkContato.style.color = "#D4B36C";
+    linkContato.style.fontWeight = "bold";
+
+    contato.appendChild(linkContato);
+
+}
+
+// INICIAR APLICATIVO
 
 async function iniciarAplicativo() {
 
@@ -495,4 +625,6 @@ async function iniciarAplicativo() {
 }
 
 iniciarAplicativo();
+
+// FIM DO ARQUIVO APP.JS V1.2
     
